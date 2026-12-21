@@ -1,12 +1,11 @@
 <script lang="ts">
-	type P = { name: string; price: string; img: string; colors: string[]; sel: number; liked?: boolean };
-	const featured: P = { name: 'Chuck 70', price: '65.57', img: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=700', colors: ['#1a1a1a', '#d9d9d9'], sel: 0 };
-	const trending: P[] = [
-		{ name: 'Run Star Hike Canvas Platform', price: '78.70', img: 'https://images.unsplash.com/photo-1607522370275-f14206abe5d3?w=500', colors: ['#1a1a1a', '#ffffff'], sel: 0 },
-		{ name: 'Chuck Taylor All Star Move Platform', price: '65.57', img: 'https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=500', colors: ['#ffffff', '#1a1a1a'], sel: 1 },
-		{ name: 'Chuck 70 Pastel Low Top', price: '72.00', img: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?w=500', colors: ['#cfe0ff', '#1a1a1a'], sel: 0, liked: true },
-		{ name: 'Run Star Legacy CX', price: '88.44', img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500', colors: ['#ffffff', '#1a1a1a'], sel: 0 }
-	];
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const money = (value: number | string) => Number(value).toFixed(2);
+	const featured = $derived(data.products[0]);
+	const trending = $derived(data.products.slice(1));
 	let nav = $state('home');
 </script>
 
@@ -31,37 +30,40 @@
 
 		<h1 class="title"><span>CONVERSE</span> Collection</h1>
 
-		<div class="slider">
-			<article class="card featured">
-				<span class="tag"><svg viewBox="0 0 24 24"><path d="M4 13l6 4-2-5 8 5-1.5-4H21l-9-3 4-6-6 4-2-4-2 9z"/></svg></span>
-				<button class="heart" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></button>
-				<img src={featured.img} alt={featured.name} />
-				<div class="f-body">
-					<div class="meta"><h2>{featured.name}</h2></div>
-					<div class="f-row">
-						<p class="price"><i>$</i> {featured.price}</p>
-						<div class="f-right">
-							<div class="colors">{#each featured.colors as c, i}<span class="dot {i === featured.sel ? 'on' : ''}" style="--c:{c}"></span>{/each}</div>
-							<div class="ship"><svg viewBox="0 0 24 24"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>FREE</span></div>
+		{#if data.products.length === 0}
+			<p class="empty">No products yet.</p>
+		{:else}
+			<div class="slider">
+				<article class="card featured">
+					<span class="tag"><svg viewBox="0 0 24 24"><path d="M4 13l6 4-2-5 8 5-1.5-4H21l-9-3 4-6-6 4-2-4-2 9z"/></svg></span>
+					<button class="heart" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></button>
+					<img src={featured.image ?? ''} alt={featured.name} />
+					<div class="f-body">
+						<div class="meta"><h2>{featured.name}</h2></div>
+						<div class="f-row">
+							<p class="price"><i>$</i> {money(featured.price)}</p>
+							<button class="cart-btn" aria-label="Add to cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17H18l2-8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></button>
 						</div>
 					</div>
-				</div>
-			</article>
-		</div>
-
-		<div class="head"><h2>Trending Styles</h2><span class="chev">›</span></div>
-
-		<section class="grid">
-			{#each trending as p}
-				<article class="card small">
-					<button class="heart {p.liked ? 'liked' : ''}" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></button>
-					<img src={p.img} alt={p.name} />
-					<h3>{p.name}</h3>
-					<p class="price"><i>$</i> {p.price}</p>
-					<div class="colors">{#each p.colors as c, i}<span class="dot {i === p.sel ? 'on' : ''}" style="--c:{c}"></span>{/each}</div>
 				</article>
-			{/each}
-		</section>
+			</div>
+
+			<div class="head"><h2>Trending Styles</h2><span class="chev">›</span></div>
+
+			<section class="grid">
+				{#each trending as p (p.id)}
+					<article class="card small">
+						<button class="heart" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/></svg></button>
+						<img src={p.image ?? ''} alt={p.name} />
+						<h3>{p.name}</h3>
+						<div class="small-foot">
+							<p class="price"><i>$</i> {money(p.price)}</p>
+							<button class="cart-btn sm" aria-label="Add to cart"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2A2 2 0 0 0 9.4 17H18l2-8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></button>
+						</div>
+					</article>
+				{/each}
+			</section>
+		{/if}
 	</main>
 
 	<nav class="tabbar">
@@ -76,6 +78,7 @@
 	:global(body) { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: #c9d3f5; color: #141414; }
 	.app { max-width: 420px; margin: 0 auto; min-height: 100vh; background: #d3daf6; box-sizing: border-box; }
 	.content { padding: 18px 18px 96px; }
+	.empty { text-align: center; color: #8b91a6; font-size: 14px; padding: 40px 0; }
 
 	/* header */
 	.top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 6px; }
@@ -96,19 +99,15 @@
 	.featured img { width: 100%; height: 150px; object-fit: contain; display: block; margin: 6px 0; }
 	.tag { position: absolute; top: 14px; left: 14px; width: 30px; height: 30px; background: #141414; border-radius: 9px; display: grid; place-items: center; }
 	.tag svg { width: 18px; height: 18px; fill: #fff; }
-	.heart { position: absolute; top: 14px; right: 14px; border: 0; background: none; cursor: pointer; padding: 0; width: 26px; height: 26px; }
+	.heart { position: absolute; top: 14px; right: 14px; border: 0; background: none; cursor: pointer; padding: 0; width: 26px; height: 26px; z-index: 1; }
 	.heart svg { width: 100%; height: 100%; fill: none; stroke: #b7bccb; stroke-width: 1.8; }
-	.heart.liked svg { fill: #f5b301; stroke: #f5b301; }
 	.meta h2 { font-size: 17px; margin: 4px 0; }
-	.f-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-	.f-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+	.f-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 	.price { font-size: 16px; font-weight: 700; margin: 0; }
 	.price i { color: #f5a623; font-style: normal; }
-	.colors { display: flex; gap: 6px; }
-	.dot { width: 15px; height: 15px; border-radius: 50%; background: var(--c); border: 1px solid #c8ccd8; }
-	.dot.on { box-shadow: 0 0 0 2px #f6f6fa, 0 0 0 3.5px #141414; }
-	.ship { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; color: #9aa0b4; }
-	.ship svg { width: 20px; height: 20px; fill: none; stroke: #9aa0b4; stroke-width: 1.5; }
+	.cart-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: #141414; color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
+	.cart-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+	.cart-btn:hover { background: #2a2a35; }
 
 	/* trending */
 	.head { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 12px; }
@@ -117,10 +116,11 @@
 	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 	.small { padding: 12px 12px 14px; }
 	.small img { width: 100%; height: 92px; object-fit: contain; margin: 4px 0 8px; }
-	.small h3 { font-size: 12.5px; margin: 0 0 4px; line-height: 1.25; min-height: 31px; }
+	.small h3 { font-size: 12.5px; margin: 0 0 8px; line-height: 1.25; min-height: 31px; }
+	.small-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 	.small .price { font-size: 14px; }
-	.small .colors { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
-	.small .dot { width: 13px; height: 13px; }
+	.cart-btn.sm { width: 32px; height: 32px; border-radius: 10px; }
+	.cart-btn.sm svg { width: 16px; height: 16px; }
 
 	/* sidebar (desktop only) */
 	.sidebar { display: none; }
@@ -159,11 +159,11 @@
 		.featured { display: flex; align-items: center; gap: 36px; padding: 34px 40px; }
 		.featured img { width: 340px; height: 250px; margin: 0; flex: none; }
 		.f-body { flex: 1; }
-		.meta h2 { font-size: 30px; margin: 0 0 10px; }
-		.f-row { flex-direction: column; align-items: flex-start; gap: 22px; }
+		.meta h2 { font-size: 30px; margin: 0 0 16px; }
+		.f-row { gap: 22px; }
 		.price { font-size: 22px; }
-		.f-right { flex-direction: row; align-items: center; gap: 22px; }
-		.ship { font-size: 11px; }
+		.cart-btn { width: 48px; height: 48px; border-radius: 14px; }
+		.cart-btn svg { width: 22px; height: 22px; }
 
 		.grid { grid-template-columns: repeat(4, 1fr); gap: 20px; }
 		.small { padding: 16px; }
